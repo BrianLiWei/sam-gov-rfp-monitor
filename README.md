@@ -90,6 +90,8 @@ node fetch_rfps.mjs --query "software" --set-aside SBA,8A --max-results 25
 
 - **Step-by-step Tutorial (Dev.to):** [How to Pull Live SAM.gov Federal RFPs & Contracting Officer Emails Without an API Key](https://dev.to/brianliwei/how-to-pull-live-samgov-federal-rfps-contracting-officer-emails-without-an-api-key-python-n8n-4eah)
 - **30s Video Demo:** [YouTube Shorts (`@openregistrylabs`)](https://youtube.com/shorts/Un3fNAGkOHA) · [X (`@BLi_SH`)](https://x.com/BLi_SH/status/2138526043069948172)
+- **Free AI Agent Skill (Agensi.io):** [SAM.gov Federal Contracts & RFP Monitor ($0)](https://www.agensi.io/skills/sam-gov-federal-contracts-rfp-monitor)
+- **Glama MCP Directory:** [Healthy · TDQS A](https://glama.ai/mcp/connectors/io.github.BrianLiWei/us-sam-gov-contracts)
 - **Official MCP Registry:** `io.github.BrianLiWei/us-sam-gov-contracts` ([Open Registry MCP Hub](https://github.com/BrianLiWei/open-registry-mcp))
 - **Pre-Configured Apify Example Tasks:**
   - [Active SAM.gov Cybersecurity & IT RFPs](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-cybersecurity-it-rfps)
