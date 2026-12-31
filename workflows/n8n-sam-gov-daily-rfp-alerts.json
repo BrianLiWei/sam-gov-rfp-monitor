@@ -1,0 +1,139 @@
+{
+  "name": "SAM.gov Daily Federal RFP Alerts (Open Registry Labs)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-sam",
+      "name": "Weekday 8 AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/open-registry-labs~us-sam-gov-contracts/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"query\": \"cybersecurity\",\n  \"activeOnly\": true,\n  \"includeFullDetails\": true,\n  \"maxResults\": 25\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-fetch-sam",
+      "name": "Fetch SAM.gov RFPs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "score-threshold",
+              "leftValue": "={{ $json.leadScore }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-high-score-sam",
+      "name": "Lead Score >= 70",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `*[SAM.gov RFP | Score ${$json.leadScore}]* ${$json.solicitationNumber || 'N/A'} — ${$json.title}\\nAgency: ${$json.agency || $json.department || 'N/A'} | NAICS: ${$json.primaryNaics || 'N/A'} | Set-Aside: ${$json.setAside || 'NONE'}\\nDue: ${($json.responseDeadline || '').slice(0, 10)} | CO: ${$json.primaryContactEmail || $json.primaryContactName || 'N/A'}\\n${$json.samUrl}` }) }}",
+        "options": {}
+      },
+      "id": "http-alert-webhook-sam",
+      "name": "Send Slack or Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 260]
+    }
+  ],
+  "connections": {
+    "Weekday 8 AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch SAM.gov RFPs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SAM.gov RFPs": {
+      "main": [
+        [
+          {
+            "node": "Lead Score >= 70",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Score >= 70": {
+      "main": [
+        [
+          {
+            "node": "Send Slack or Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
