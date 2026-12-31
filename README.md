@@ -1,3 +1,5 @@
+<img src="assets/icon.png" alt="SAM.gov Federal RFP Monitor" width="72" />
+
 # SAM.gov Federal RFP Monitor (No Login or API Key Required)
 
 Track **40,000+ active US federal contract solicitations, RFPs, Sources Sought, and award notices** directly from **SAM.gov** — complete with **Contracting Officer names, direct emails, phone numbers, NAICS, PSC codes, set-asides, and response deadlines**.
