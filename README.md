@@ -86,6 +86,18 @@ node fetch_rfps.mjs --query "software" --set-aside SBA,8A --max-results 25
 
 ---
 
+## Tutorials, Demos & Pre-Configured Examples
+
+- **Step-by-step Tutorial (Dev.to):** [How to Pull Live SAM.gov Federal RFPs & Contracting Officer Emails Without an API Key](https://dev.to/brianliwei/how-to-pull-live-samgov-federal-rfps-contracting-officer-emails-without-an-api-key-python-n8n-4eah)
+- **30s Video Demo:** [YouTube Shorts (`@openregistrylabs`)](https://youtube.com/shorts/Un3fNAGkOHA) · [X (`@BLi_SH`)](https://x.com/BLi_SH/status/2138526043069948172)
+- **Official MCP Registry:** `io.github.BrianLiWei/us-sam-gov-contracts` ([Open Registry MCP Hub](https://github.com/BrianLiWei/open-registry-mcp))
+- **Pre-Configured Apify Example Tasks:**
+  - [Active SAM.gov Cybersecurity & IT RFPs](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-cybersecurity-it-rfps)
+  - [Small Business Set-Aside Contracts](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-small-business-set-aside-contracts)
+  - [Sources Sought & Presolicitation Early Leads](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-sources-sought-early-leads)
+
+---
+
 ## More Open Registry Labs Data APIs
 
 - [SEC Form D Startup Funding Leads](https://apify.com/open-registry-labs/sec-form-d-startup-leads)
