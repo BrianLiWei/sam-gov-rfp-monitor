@@ -1,6 +1,65 @@
 {
-  "name": "SAM.gov Daily Federal RFP Alerts (Open Registry Labs)",
+  "name": "SAM.gov Daily Federal RFP Alerts & Digest (Open Registry Labs)",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Overview & Setup (2 minutes)\n\nMonitor active US federal contract solicitations, RFPs, and Sources Sought notices from SAM.gov every weekday at 8:00 AM \u2014 with **no SAM.gov login** and **no 10-req/day API key limit**.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,000 enriched solicitations/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Microsoft Teams, or CRM incoming webhook.\n\nClick **Run Manually to Test** first to verify output before enabling the weekday schedule.",
+        "height": 300,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-sam-1",
+      "name": "Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Dedupe & Priority Scoring\n\nEdit **Configure Search Filters** to customize `query`, `activeOnly`, `includeFullDetails`, `maxResults`, and `highScoreThreshold` without editing raw HTTP JSON.\n\n- **Deduplicate Records** strips duplicate `solicitationNumber` entries automatically.\n- **Score & Format Lead** assigns `priorityTier` (`HIGH` vs `STANDARD`) and builds ready-to-send Markdown alerts containing NAICS, SBA set-aside, deadline, and Contracting Officer contact info.",
+        "height": 300,
+        "width": 440,
+        "color": 5
+      },
+      "id": "sticky-sam-2",
+      "name": "Dedupe & Scoring Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        570,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Priority Routing & Disclaimer\n\n- **True (`HIGH`)**: Sends immediate single-notice alert to **`ALERT_WEBHOOK_URL`** so capture teams act fast.\n- **False (`STANDARD`)**: Batches remaining notices via **Aggregate Digest Batch** into one clean summary message \u2014 zero channel spam.\n\nOptional filters supported in Actor body: `naicsCodes`, `pscCodes`, `setAsides` (`SBA`, `8A`, `SDVOSBC`, `WOSB`), and `states`.\n\n*Independent tool reading public SAM.gov notices; not affiliated with or endorsed by GSA. Docs: https://brianliwei.github.io/*",
+        "height": 300,
+        "width": 460,
+        "color": 6
+      },
+      "id": "sticky-sam-3",
+      "name": "Routing & Disclaimer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-sam",
+      "name": "Run Manually to Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        410
+      ]
+    },
     {
       "parameters": {
         "rule": {
@@ -12,11 +71,61 @@
           ]
         }
       },
-      "id": "schedule-trigger-sam",
+      "id": "schedule-sam",
       "name": "Weekday 8 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        120,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-sam-1",
+              "name": "query",
+              "value": "cybersecurity",
+              "type": "string"
+            },
+            {
+              "id": "assign-sam-2",
+              "name": "activeOnly",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-sam-3",
+              "name": "includeFullDetails",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-sam-4",
+              "name": "maxResults",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "assign-sam-5",
+              "name": "highScoreThreshold",
+              "value": 70,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-sam",
+      "name": "Configure Search Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        490
+      ]
     },
     {
       "parameters": {
@@ -37,16 +146,47 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"query\": \"cybersecurity\",\n  \"activeOnly\": true,\n  \"includeFullDetails\": true,\n  \"maxResults\": 25\n}",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, activeOnly: $json.activeOnly, includeFullDetails: $json.includeFullDetails, maxResults: Number($json.maxResults) }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "id": "http-fetch-sam",
-      "name": "Fetch SAM.gov RFPs",
+      "name": "Fetch Live Records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [
+        600,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "solicitationNumber",
+        "options": {}
+      },
+      "id": "dedupe-sam",
+      "name": "Deduplicate Records",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        840,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const threshold = Number($('Configure Search Filters').first().json.highScoreThreshold || 70);\nreturn items.map(({ json }) => {\n  const score = Number(json.leadScore || 0);\n  const due = (json.responseDeadline || '').slice(0, 10) || 'TBD';\n  const contact = json.primaryContactEmail || json.primaryContactName || 'N/A';\n  const tier = score >= threshold ? 'HIGH' : 'STANDARD';\n  const formattedText = `*[SAM.gov ${tier} | Score ${score}]* ${json.solicitationNumber || 'N/A'} \u2014 ${json.title || 'Untitled'}\\nAgency: ${json.agency || json.department || 'N/A'} | NAICS: ${json.primaryNaics || 'N/A'} | Set-Aside: ${json.setAside || 'NONE'}\\nDue: ${due} | CO: ${contact}\\n${json.samUrl || ''}`;\n  return {\n    json: {\n      ...json,\n      priorityTier: tier,\n      digestLine: `- [${json.solicitationNumber || 'N/A'}] ${json.title || 'Untitled'} (Score ${score}, Due ${due})`,\n      formattedText\n    }\n  };\n});"
+      },
+      "id": "code-format-sam",
+      "name": "Score & Format Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        490
+      ]
     },
     {
       "parameters": {
@@ -58,23 +198,26 @@
           },
           "conditions": [
             {
-              "id": "score-threshold",
-              "leftValue": "={{ $json.leadScore }}",
-              "rightValue": 70,
+              "id": "tier-high-sam",
+              "leftValue": "={{ $json.priorityTier }}",
+              "rightValue": "HIGH",
               "operator": {
-                "type": "number",
-                "operation": "gte"
+                "type": "string",
+                "operation": "equals"
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "if-high-score-sam",
-      "name": "Lead Score >= 70",
+      "id": "if-priority-sam",
+      "name": "High-Priority Lead?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, 300]
+      "position": [
+        1320,
+        490
+      ]
     },
     {
       "parameters": {
@@ -82,49 +225,151 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*[SAM.gov RFP | Score ${$json.leadScore}]* ${$json.solicitationNumber || 'N/A'} — ${$json.title}\\nAgency: ${$json.agency || $json.department || 'N/A'} | NAICS: ${$json.primaryNaics || 'N/A'} | Set-Aside: ${$json.setAside || 'NONE'}\\nDue: ${($json.responseDeadline || '').slice(0, 10)} | CO: ${$json.primaryContactEmail || $json.primaryContactName || 'N/A'}\\n${$json.samUrl}` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
         "options": {}
       },
-      "id": "http-alert-webhook-sam",
-      "name": "Send Slack or Webhook Alert",
+      "id": "http-alert-sam",
+      "name": "Send Immediate Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 260]
+      "position": [
+        1580,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "digestLine"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agg-digest-sam",
+      "name": "Aggregate Digest Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `*SAM.gov Standard RFP Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "options": {}
+      },
+      "id": "http-digest-sam",
+      "name": "Send Digest Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        600
+      ]
     }
   ],
   "connections": {
+    "Run Manually to Test": {
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Weekday 8 AM Schedule": {
       "main": [
         [
           {
-            "node": "Fetch SAM.gov RFPs",
+            "node": "Configure Search Filters",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch SAM.gov RFPs": {
+    "Configure Search Filters": {
       "main": [
         [
           {
-            "node": "Lead Score >= 70",
+            "node": "Fetch Live Records",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lead Score >= 70": {
+    "Fetch Live Records": {
       "main": [
         [
           {
-            "node": "Send Slack or Webhook Alert",
+            "node": "Deduplicate Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Records": {
+      "main": [
+        [
+          {
+            "node": "Score & Format Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Format Lead": {
+      "main": [
+        [
+          {
+            "node": "High-Priority Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Priority Lead?": {
+      "main": [
+        [
+          {
+            "node": "Send Immediate Alert",
             "type": "main",
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Aggregate Digest Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Digest Batch": {
+      "main": [
+        [
+          {
+            "node": "Send Digest Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
