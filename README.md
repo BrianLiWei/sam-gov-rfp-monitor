@@ -4,7 +4,7 @@
 
 Track **40,000+ active US federal contract solicitations, RFPs, Sources Sought, and award notices** directly from **SAM.gov** — complete with **Contracting Officer names, direct emails, phone numbers, NAICS, PSC codes, set-asides, and response deadlines**.
 
-Powered by the [`open-registry-labs/us-sam-gov-contracts`](https://apify.com/open-registry-labs/us-sam-gov-contracts) Apify Actor (**no SAM.gov account, no 10-req/day API key, no headless browser, and no proxies required**).
+Powered by the [`open-registry-labs/us-sam-gov-contracts`](https://apify.com/open-registry-labs/us-sam-gov-contracts?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=hero_actor) Apify Actor (**no SAM.gov account, no 10-req/day API key, no headless browser, and no proxies required**).
 
 > **Free to try:** Apify includes **$5/month in free credits** (no credit card required) — enough for **~2,000 enriched federal contract opportunities** per month (~$2.50 / 1,000 leads, down to $1.75 / 1,000 on Gold+).
 
@@ -22,7 +22,7 @@ Powered by the [`open-registry-labs/us-sam-gov-contracts`](https://apify.com/ope
 ## Quick Start
 
 ### 1. Get a free Apify API Token
-Create a free account on [Apify](https://apify.com/open-registry-labs/us-sam-gov-contracts), open **Settings → API & Integrations**, and export your token:
+Create a free account on [Apify](https://apify.com/open-registry-labs/us-sam-gov-contracts?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=setup_signup), open **Settings → API & Integrations**, and export your token:
 
 ```bash
 export APIFY_TOKEN="your_apify_token_here"
@@ -94,18 +94,18 @@ node fetch_rfps.mjs --query "software" --set-aside SBA,8A --max-results 25
 - **Glama MCP Directory:** [Healthy · TDQS A](https://glama.ai/mcp/connectors/io.github.BrianLiWei/us-sam-gov-contracts)
 - **Official MCP Registry:** `io.github.BrianLiWei/us-sam-gov-contracts` ([Open Registry MCP Hub](https://github.com/BrianLiWei/open-registry-mcp))
 - **Pre-Configured Apify Example Tasks:**
-  - [Active SAM.gov Cybersecurity & IT RFPs](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-cybersecurity-it-rfps)
-  - [Small Business Set-Aside Contracts](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-small-business-set-aside-contracts)
-  - [Sources Sought & Presolicitation Early Leads](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-sources-sought-early-leads)
+  - [Active SAM.gov Cybersecurity & IT RFPs](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-cybersecurity-it-rfps?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=example_cybersecurity)
+  - [Small Business Set-Aside Contracts](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-small-business-set-aside-contracts?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=example_set_aside)
+  - [Sources Sought & Presolicitation Early Leads](https://apify.com/open-registry-labs/us-sam-gov-contracts/examples/sam-gov-sources-sought-early-leads?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=example_sources_sought)
 
 ---
 
 ## More Open Registry Labs Data APIs
 
-- [SEC Form D Startup Funding Leads](https://apify.com/open-registry-labs/sec-form-d-startup-leads)
-- [US Building, Solar & Construction Permits (6 Metros)](https://apify.com/open-registry-labs/us-building-solar-permits)
-- [US Healthcare NPI Registry Leads (CMS)](https://apify.com/open-registry-labs/us-healthcare-npi-leads)
-- [UK Visa Sponsor Register Search](https://apify.com/open-registry-labs/uk-visa-sponsor-leads)
+- [SEC Form D Startup Funding Leads](https://apify.com/open-registry-labs/sec-form-d-startup-leads?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=cross_sell_sec_form_d)
+- [US Building, Solar & Construction Permits (6 Metros)](https://apify.com/open-registry-labs/us-building-solar-permits?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=cross_sell_permits)
+- [US Healthcare NPI Registry Leads (CMS)](https://apify.com/open-registry-labs/us-healthcare-npi-leads?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=cross_sell_npi)
+- [UK Visa Sponsor Register Search](https://apify.com/open-registry-labs/uk-visa-sponsor-leads?utm_source=github&utm_medium=readme&utm_campaign=sam_gov_repo&utm_content=cross_sell_uk_visa)
 
 ---
 
