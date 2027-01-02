@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 1. Overview & Setup (2 minutes)\n\nMonitor active US federal contract solicitations, RFPs, and Sources Sought notices from SAM.gov every weekday at 8:00 AM \u2014 with **no SAM.gov login** and **no 10-req/day API key limit**.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,000 enriched solicitations/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Microsoft Teams, or CRM incoming webhook.\n\nClick **Run Manually to Test** first to verify output before enabling the weekday schedule.",
+        "content": "## 1. Overview & Setup (2 minutes)\n\nMonitor active US federal contract solicitations, RFPs, and Sources Sought notices from SAM.gov every weekday at 8:00 AM \u2014 with **no SAM.gov login** and **no 10-req/day API key limit**.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,000 enriched solicitations/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Microsoft Teams, or CRM incoming webhook (auto-detects Slack `{ text }` vs standard Discord `{ content }`, \u22642000 chars).\n\nClick **Run Manually to Test** first to verify output before enabling the weekday schedule.",
         "height": 300,
         "width": 440,
         "color": 4
@@ -225,7 +225,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: String($json.formattedText || '').slice(0, 1990) } : { text: String($json.formattedText || '') }) }}",
         "options": {}
       },
       "id": "http-alert-sam",
@@ -263,7 +263,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*SAM.gov Standard RFP Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: (`*SAM.gov Standard RFP Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n')).slice(0, 1990) } : { text: `*SAM.gov Standard RFP Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
         "options": {}
       },
       "id": "http-digest-sam",
